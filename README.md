@@ -112,7 +112,6 @@ The backend tests need a running MongoDB and use their own test databases. Set `
 
 - **Low-fidelity design:** [Figma](https://www.figma.com/design/zvTKu4qX6rupzpCpBNdlHr/XPlayVeres-Low-Fid?node-id=0-1&t=q4WmQ1AgxVItbuZW-1)
 - **High-fidelity design (first version):** [Figma](https://www.figma.com/design/gZA0ZEjELdux57nxeGTviT/XPlayVeres-High-Fid?t=q4WmQ1AgxVItbuZW-1)
-- **First version, live:** https://xplayverse.netlify.app/
 
 ## Author
 
