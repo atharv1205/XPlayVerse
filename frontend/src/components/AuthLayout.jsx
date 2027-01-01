@@ -1,4 +1,4 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Link as TextLink, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import ExampleSquad from "./ExampleSquad";
 
@@ -15,6 +15,7 @@ const AuthLayout = ({ title, text, children }) => (
         {text && <Typography color="text.secondary" sx={{ mt: 0.5, overflowWrap: "anywhere" }}>{text}</Typography>}
         <Box sx={{ mt: 3 }}>{children}</Box>
       </Box>
+      <TextLink color="primary.light" component={Link} to="/privacy" sx={{ alignSelf: "center" }}>Privacy policy</TextLink>
     </Box>
     <Box sx={{ display: { xs: "none", md: "grid" }, placeItems: "center", bgcolor: "primary.dark", p: 6, position: "sticky", top: 0, height: "100dvh", boxSizing: "border-box" }}>
       <Box sx={{ width: "100%", maxWidth: 440 }}><ExampleSquad /></Box>

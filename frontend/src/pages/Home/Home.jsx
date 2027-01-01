@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Box, Button, Paper, Typography } from "@mui/material";
+import { Box, Button, Link as TextLink, Paper, Typography } from "@mui/material";
 import { useAuth } from "../../auth";
 import ExampleSquad from "../../components/ExampleSquad";
 
@@ -60,7 +60,7 @@ const Home = () => {
 
       <Box component="footer" sx={{ borderTop: 1, borderColor: "divider", py: 4, color: "text.secondary", display: "flex", flexWrap: "wrap", gap: 2, justifyContent: "space-between" }}>
         <Typography>Developed by <strong>Atharva Dudhe</strong>. Built with love on the MERN stack.</Typography>
-        <Typography>© {new Date().getFullYear()} XPlayVerse</Typography>
+        <Typography>© {new Date().getFullYear()} XPlayVerse. <TextLink color="primary.light" component={Link} to="/privacy">Privacy policy</TextLink></Typography>
       </Box>
     </Box>
   );

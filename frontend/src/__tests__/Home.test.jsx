@@ -16,6 +16,7 @@ test("a visitor is sent to sign up", () => {
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Never queue alone again");
   expect(screen.getByRole("link", { name: "Create your account" })).toHaveAttribute("href", "/signup");
   expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+  expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
 });
 
 test("a signed-in player is sent to the squads", () => {

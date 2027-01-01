@@ -19,6 +19,7 @@ const GameSuggestor = lazy(() => import("./pages/GameSuggestor/GameSuggestor"));
 const Profile = lazy(() => import("./pages/Profile/Profile"));
 const Player = lazy(() => import("./pages/Profile/Player"));
 const VerifyPayment = lazy(() => import("./pages/VerifyPayment/VerifyPayment"));
+const Privacy = lazy(() => import("./pages/Privacy/Privacy"));
 const NotFound = lazy(() => import("./pages/NotFound/NotFound"));
 
 const App = () => (
@@ -28,6 +29,7 @@ const App = () => (
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/login" element={<Login />} />
             <Route path="/auth/success" element={<AuthSuccess />} />
