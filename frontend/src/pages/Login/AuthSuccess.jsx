@@ -1,38 +1,25 @@
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { safeNext, useAuth } from "../../auth";
+import Loading from "../../components/Loading";
 
 const AuthSuccess = () => {
+  const { refresh } = useAuth();
   const navigate = useNavigate();
+  const started = useRef(false);
 
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const token = params.get('token');
+    // Runs once, so the saved address is not read again after it has been removed.
+    if (started.current) return;
+    started.current = true;
+    refresh().then((user) => {
+      const search = `?next=${encodeURIComponent(sessionStorage.getItem("next") || "")}`;
+      sessionStorage.removeItem("next");
+      navigate(user ? safeNext(search) : `/login${search}&error=server`, { replace: true });
+    });
+  }, [refresh, navigate]);
 
-        const url = token ? `${BACKEND_URL}/api/me?token=${encodeURIComponent(token)}` : `${BACKEND_URL}/api/me`;
-        const opts = token ? { method: 'GET' } : { method: 'GET', credentials: 'include' };
-
-        const res = await fetch(url, opts);
-
-        if (!res.ok) {
-          throw new Error('Failed to fetch user');
-        }
-
-        const data = await res.json();
-        navigate('/feeds');
-      } catch (err) {
-        console.error(err);
-        navigate('/login');
-      }
-    };
-
-    fetchUser();
-  }, [navigate]);
-
-  return <div>Completing login...</div>;
+  return <Loading label="Signing you in" />;
 };
 
 export default AuthSuccess;

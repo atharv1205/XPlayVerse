@@ -1,55 +1,24 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
-import { BrowserRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
+import { vi } from "vitest";
 import Home from "../pages/Home/Home";
+import { useAuth } from "../auth";
 
-describe("Home Page Tests", () => {
-  test("renders main heading", () => {
-    render(
-      <BrowserRouter>
-        <Home />
-      </BrowserRouter>
-    );
+vi.mock("../auth", () => ({ useAuth: vi.fn() }));
 
-    const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading).toHaveTextContent("WELCOME TO");
-    expect(heading).toHaveTextContent("XPlayVerse");
-  });
+const show = (user) => {
+  useAuth.mockReturnValue({ user });
+  render(<MemoryRouter><Home /></MemoryRouter>);
+};
 
-  test("renders login button", () => {
-    render(
-      <BrowserRouter>
-        <Home />
-      </BrowserRouter>
-    );
-    expect(screen.getByText("LOGIN")).toBeInTheDocument();
-  });
+test("a visitor is sent to sign up", () => {
+  show(null);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Never queue alone again");
+  expect(screen.getByRole("link", { name: "Create your account" })).toHaveAttribute("href", "/signup");
+  expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+});
 
-  test("renders signup button", () => {
-    render(
-      <BrowserRouter>
-        <Home />
-      </BrowserRouter>
-    );
-    expect(screen.getByText("SIGNUP")).toBeInTheDocument();
-  });
-
-  test("renders 3 feature cards", () => {
-    render(
-      <BrowserRouter>
-        <Home />
-      </BrowserRouter>
-    );
-    const features = screen.getAllByRole("heading", { level: 3 });
-    expect(features.length).toBe(3);
-  });
-
-  test("renders tagline/description", () => {
-    render(
-      <BrowserRouter>
-        <Home />
-      </BrowserRouter>
-    );
-    expect(screen.getByText(/ultimate gaming platform/i)).toBeInTheDocument();
-  });
+test("a signed-in player is sent to the squads", () => {
+  show({ _id: "1" });
+  expect(screen.getByRole("link", { name: "Find your squad" })).toHaveAttribute("href", "/squads");
 });

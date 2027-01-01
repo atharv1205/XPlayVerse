@@ -1,166 +1,99 @@
-# XPlayVerse 🎮 – A Full‑Stack Gaming Social Platform
+# XPlayVerse
 
-> **XPlayVerse** is a modern **full‑stack MERN gaming platform** that allows gamers to discover trending games, connect with other players, chat in real time, and get AI‑powered game recommendations.
+**Find people to play with tonight, and know they will show up.**
 
-Built with **React, Node.js, Express, MongoDB**, and real‑world integrations like **Google OAuth, PayPal payments, Socket.io, AI (Gemini)**, XPlayVerse is designed to be **scalable and secure**.
+XPlayVerse is a full-stack MERN app for gamers who are tired of queueing alone. Post a squad with open seats, get matched with
+players by game, skill, region and time, talk in a live squad chat, and build a record of showing up.
 
----
+## What it does
 
-## 📌 Table of Contents
-- [Project Overview](#project-overview)
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [Security & Authentication](#security--authentication)
-- [Contributing](#contributing)
-- [Acknowledgements](#acknowledgements)
-- [Contact](#contact)
-- [Live Project Links](#live-project-links)
-- [Design Links](#design-links)
+| | |
+| --- | --- |
+| **Squads** | Post "need 2 for ranked tonight" with a time, size, platform and playstyle. Players take a seat and the board updates live. |
+| **Match scores** | Every squad gets a score for you, with the reasons: same game, close in skill, same region, starts when you usually play. |
+| **Show-up record** | After a session, players say who came and who they would play with again. Most of the squad has to agree before a no-show counts. |
+| **Shareable links** | A squad page opens without an account, so you can send it to friends. |
+| **AI squad form** | Write "chill Valorant tonight at 9, need 2, India" and Gemini fills in the form. |
+| **Live chat** | Private squad chat, public rooms with AI reply suggestions, and direct messages over Socket.io. |
+| **Feed** | Posts in markdown with images, likes and comments. Squads can be posted to the feed and joined from there. |
+| **Games** | Popular games and search from RAWG, plus AI suggestions. Each game links to its open squads. |
+| **Verified badge** | Bought through PayPal. |
 
----
+The design, API and socket events are described in [docs/squad-finder-design.md](docs/squad-finder-design.md).
 
-## 🚀 Project Overview
+## Tech stack
 
-**XPlayVerse** solves a common problem faced by gamers — using multiple platforms to track games, interact with communities, and manage gaming identity.
+- **Frontend:** React 19, Vite, React Router, Material UI, Axios, Socket.io client, Vitest
+- **Backend:** Node.js, Express, MongoDB with Mongoose, Socket.io, JWT cookies, Passport (Google), node:test
+- **Services:** RAWG, Gemini, Cloudinary, PayPal, Nodemailer
 
-With XPlayVerse, users can:
-- Explore **trending games** using real‑time API data
-- Share posts and images in **community feeds**
-- Chat with friends using **real‑time Socket.io chat**
-- Get **AI‑based game recommendations**
-- Unlock **verified profiles** using secure online payments
+## Run it on your computer
 
-This project demonstrates **real‑world full‑stack development**, **API integration**, **authentication**, **payments**, and **AI features**.
+You need Node 20 or newer and MongoDB.
 
----
+1. Start the backend:
 
-## 🌟 Key Features
-
-### 📰 Community & Social Features
-- **Community Feeds** – Share posts, images, and updates with gamers worldwide
-- **Post CRUD Operations** – Create, edit, and delete posts
-- **Image Uploads** – Cloudinary integration for profile and post images
-- **Verified Profiles** – Paid verified badge to build trust in the community
-
-### 💬 Real‑Time Chat
-- **SquadVerse Chat** – Real‑time group chat using Socket.io
-- **AI Smart Replies** – Gemini‑powered reply suggestions based on chat context
-
-### 🎮 Game Discovery
-- **Trending Games Leaderboard** – Top 40 games using RAWG API
-- **AI Game Suggestor** – Natural‑language game recommendations
-
-### 💳 Payments
-- **PayPal Integration** – Secure payment flow for verified badge purchase
-
----
-
-## 🛠 Tech Stack
-
-### Frontend
-- React.js
-- Axios
-- HTML5, CSS3
-- Bootstrap
-- Material UI (MUI)
-
-### Backend
-- Node.js
-- Express.js
-- Docker (Containerized Backend and Frontend for Consistent Deployment)
-- Docker Compose (Multi-container orchestration)
-
-### APIs & Services
-- RAWG API (Game Data)
-- Cloudinary (Image Storage)
-- Gemini API (AI Features)
-- PayPal SDK (Payments)
-- Nodemailer (Email & OTP)
-
----
-
-## 🐳 Containerization & DevOps
-
-- **Docker Integration** – Backend services are containerized using Docker for consistent development, testing, and deployment across environments.
-- **Docker Compose** – Used to manage and run multi-container setup (Backend services, database, and dependencies) with a single command.
-- **Dockerfile Configuration** – Ensures reproducible builds and simplified setup for contributors and recruiters.
-- **One-Command Startup** – Simplifies local development using `docker-compose up`.
-- **Production-Ready Setup** – Makes the application cloud-ready, scalable, and DevOps-friendly.
-
----
-
-## 🔐 Security & Authentication
-
-- JWT‑based authentication with cookies
-- Google OAuth login
-- OTP‑based email verification during signup
-- Password hashing using bcrypt
-- Rate limiting on login APIs to prevent brute‑force attacks
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome and appreciated!
-
-1. Fork the repository
-2. Clone the project
    ```bash
-   git clone https://github.com/kalviumcommunity/S73_Atharva_Capstone_XPlayVerse
-   ```
-3. Install dependencies
-   ```bash
+   cd backend
+   cp .env.example .env
    npm install
+   npm run seed
+   npm run dev
    ```
-4. Setup environment variables (`.env`)
-5. Create a new branch and submit a Pull Request
 
----
+   Fill in `URL`, `JWT_SECRET` and `FRONTEND_URL` in `.env` before `npm run seed`. Everything else is optional: a feature without its key
+   is switched off and the rest keeps working. Without email settings, signup codes are printed in the backend's terminal.
 
-## 🙌 Acknowledgements
+2. Start the frontend in a second terminal:
 
-- RAWG API – Game data and rankings
-- Socket.io – Real‑time communication
-- Gemini API – AI‑powered recommendations
-- Cloudinary – Media hosting
-- Nodemailer – Email verification
-- PayPal – Secure payments
-- Netlify & Render – Deployment platforms
-- Open‑source community
+   ```bash
+   cd frontend
+   cp .env.example .env
+   npm install
+   npm run dev
+   ```
 
----
+3. Open http://localhost:5173 and sign up, or sign in as a demo player. `npm run seed` prints their addresses, and the password is
+   `DEMO_PASSWORD` in `backend/.env`.
 
-## 📬 Contact
+With Docker, `docker compose up --build` starts MongoDB, the backend and the frontend together.
 
-- **Email:** atharvadudhe125@mail.com
-- **GitHub:** https://github.com/atharvadudhe
-- **LinkedIn:** https://www.linkedin.com/in/atharva-dudhe/
+## Tests
 
----
+```bash
+cd backend && npm test
+```
 
-## 🔗 Live Project Links
+```bash
+cd frontend && npm test
+```
 
-- **Frontend (Netlify):** https://xplayverse.netlify.app/
-- **Backend (Render):** https://s73-atharva-capstone-xplayverse-1.onrender.com
+The backend tests need a running MongoDB and use their own test databases. Set `MONGO_TEST_URL` if yours is not on the default port.
 
----
+## Security
 
-## 🎨 Design Links
+- The login token is kept in an httpOnly cookie, and the server decides who you are. It never trusts an id sent by the browser.
+- Sockets use the same login. Squad chats are only open to the squad, and direct messages only to the two people in them.
+- You can only edit or delete your own profile and posts.
+- Passwords are hashed with bcrypt. Signup codes expire and allow five attempts. Login, signup and AI routes are rate limited.
+- API keys stay on the server.
 
-- **Low‑Fidelity Design:** https://www.figma.com/design/zvTKu4qX6rupzpCpBNdlHr/XPlayVeres-Low-Fid?node-id=0-1&t=q4WmQ1AgxVItbuZW-1
-- **High‑Fidelity Design:** https://www.figma.com/design/gZA0ZEjELdux57nxeGTviT/XPlayVeres-High-Fid?t=q4WmQ1AgxVItbuZW-1
+## Ideas for later
 
----
+- Stored notifications and reminders before a squad starts
+- Blocking and reporting players
+- Repeating squads ("every Friday at 21:00")
+- Checking a player's games through Steam login
+- Tournaments with brackets built from squads
 
-## 🔮 Future Enhancements
+## Links
 
-The following features are planned for upcoming releases to further enhance community engagement and platform scalability:
+- **Low-fidelity design:** [Figma](https://www.figma.com/design/zvTKu4qX6rupzpCpBNdlHr/XPlayVeres-Low-Fid?node-id=0-1&t=q4WmQ1AgxVItbuZW-1)
+- **High-fidelity design (first version):** [Figma](https://www.figma.com/design/gZA0ZEjELdux57nxeGTviT/XPlayVeres-High-Fid?t=q4WmQ1AgxVItbuZW-1)
+- **First version, live:** https://xplayverse.netlify.app/
 
-- **Likes Functionality** – Users will be able to like posts to show appreciation and increase post visibility.
-- **Comments System** – Enable threaded comments on posts for better discussions and interactions.
-- **Post Engagement Analytics** – Display like and comment counts to highlight trending community posts.
+## Author
 
----
+Atharva Dudhe, [LinkedIn](https://www.linkedin.com/in/atharva-dudhe/)
 
-⭐ If you like this project, consider giving it a star on GitHub!
-
+Game data from [RAWG](https://rawg.io). Built with React, Express, MongoDB and a lot of open-source work.

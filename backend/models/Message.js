@@ -22,7 +22,9 @@ const messageSchema = new mongoose.Schema({
         type: String, 
         required: true 
     },
-});
+}, { timestamps: true });
+
+messageSchema.index({ room: 1, _id: -1 });
 
 const Message = mongoose.model('Message', messageSchema);
 

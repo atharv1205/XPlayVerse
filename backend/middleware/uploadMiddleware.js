@@ -1,8 +1,6 @@
 import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import { httpError } from '../utils/httpError.js';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -10,39 +8,34 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const storage = multer.memoryStorage();
-export const upload = multer({ storage });
+export const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) =>
+    /^image\/(png|jpeg|webp|gif|avif)$/.test(file.mimetype)
+      ? cb(null, true)
+      : cb(httpError(400, 'Only PNG, JPEG, WebP, GIF or AVIF images are allowed')),
+});
 
-// Upload image buffer directly using Cloudinary's upload_stream
-export const uploadToCloudinaryMiddleware = async (req, res, next) => {
-  if (!req.file) return next();
+// Sends the image to Cloudinary and returns its URL. Controllers call it after the other
+// fields are valid, so rejected requests never leave files behind.
+export const uploadImage = async (file) => {
+  if (!file) return null;
+  if (!process.env.CLOUDINARY_CLOUD_NAME) {
+    throw httpError(503, 'Image uploads are not available right now');
+  }
 
   try {
-    const result = await new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
-        {
-          folder: 'xplayverse',
-          resource_type: 'image',
-          public_id: `${Date.now()}_${req.file.originalname}`,
-        },
-        (error, result) => {
-          if (error) return reject(error);
-          resolve(result);
-        }
+        { folder: 'xplayverse', resource_type: 'image' },
+        (error, result) => (error ? reject(error) : resolve(result.secure_url))
       );
 
-      stream.end(req.file.buffer);
+      stream.end(file.buffer);
     });
-
-    req.file.secure_url = result.secure_url;
-    req.file.filename = result.secure_url;
-    console.log(result.secure_url);
-    next();
   } catch (err) {
-    console.error('Cloudinary upload error:', err);
-    return res.status(500).json({ 
-      message: 'Error uploading image', 
-      error: err.message 
-    });
+    console.error('Cloudinary upload error:', err.message);
+    throw httpError(502, 'Could not upload the image');
   }
 };

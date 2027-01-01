@@ -12,6 +12,10 @@ const postSchema = new mongoose.Schema({
   image: {
     type: String,
   },
+  squad: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Squad",
+  },
   likes: [
     {
       type: mongoose.Schema.Types.ObjectId,
@@ -40,6 +44,9 @@ const postSchema = new mongoose.Schema({
     default: Date.now,
   },
 });
+
+postSchema.index({ createdAt: -1 });
+postSchema.index({ userId: 1, createdAt: -1 });
 
 const Post = mongoose.model("Post", postSchema);
 

@@ -9,7 +9,9 @@ cron.schedule("0 0 * * *", async () => {
     const cutoffDate = new Date(Date.now() - DAYS_180);
 
     const result = await User.deleteMany({
-      lastLogin: { $lt: cutoffDate }
+      lastLogin: { $lt: cutoffDate },
+      // Google logins did not update lastLogin before, so active people can have an old date here.
+      googleId: null
     });
 
     console.log(`Deleted ${result.deletedCount} inactive users`);

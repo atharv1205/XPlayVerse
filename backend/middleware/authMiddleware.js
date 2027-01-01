@@ -1,49 +1,46 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-const authMiddleware = async (req, res, next) => {
+const ONE_DAY = 24 * 60 * 60 * 1000;
+
+// Returns the user, or null when the token is missing, invalid, expired or its user is gone.
+export const getUserFromToken = async (token) => {
+  let id;
   try {
-    let token = null;
-
-    if (req.cookies?.token) {
-      token = req.cookies.token;
-    } else if (req.headers?.authorization && req.headers.authorization.startsWith('Bearer ')) {
-      token = req.headers.authorization.split(' ')[1];
-    } else if (req.query?.token) {
-      token = req.query.token;
-    }
-
-    if (!token) {
-      return res.status(401).json({ message: 'Not authenticated' });
-    }
-
-    let decoded;
-    try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET);
-    } catch (err) {
-      if (err.name === 'TokenExpiredError') {
-        return res.status(401).json({ message: 'Session expired, login again' });
-      }
-      return res.status(401).json({ message: 'Invalid token' });
-    }
-
-    if (!decoded?.id) {
-      return res.status(401).json({ message: 'Invalid token payload' });
-    }
-
-    const user = await User.findById(decoded.id).select('-password');
-    if (!user) {
-      return res.status(401).json({ message: 'User not found' });
-    }
-
-    req.user = user;
-    req.tokenPayload = decoded;
-
-    return next();
-  } catch (err) {
-    console.error('authMiddleware error:', err);
-    return res.status(500).json({ message: 'Internal server error' });
+    id = jwt.verify(token, process.env.JWT_SECRET).id;
+  } catch {
+    return null;
   }
+
+  const user = await User.findById(id).select('-password');
+
+  // The nightly cron deletes accounts by lastLogin, so people who just stay signed in must count as active.
+  if (user && Date.now() - (user.lastLogin?.getTime() ?? 0) > ONE_DAY) {
+    await User.updateOne({ _id: user._id }, { lastLogin: new Date() });
+  }
+  return user;
 };
+
+const readToken = (req) => {
+  const header = req.headers.authorization;
+  return req.cookies?.token || (header?.startsWith('Bearer ') ? header.slice(7) : null);
+};
+
+// For public pages that show a little more to people who are signed in.
+export const optionalAuth = async (req, res, next) => {
+  try {
+    req.user = await getUserFromToken(readToken(req));
+  } catch (err) {
+    return next(err);
+  }
+  next();
+};
+
+const authMiddleware = (req, res, next) =>
+  optionalAuth(req, res, (err) => {
+    if (err) return next(err);
+    if (!req.user) return res.status(401).json({ message: 'Please log in' });
+    next();
+  });
 
 export default authMiddleware;

@@ -16,4 +16,8 @@ const privateMessageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+privateMessageSchema.index({ roomId: 1, _id: -1 });
+privateMessageSchema.index({ sender: 1 });
+privateMessageSchema.index({ receiver: 1 });
+
 export default mongoose.model("PrivateMessage", privateMessageSchema);

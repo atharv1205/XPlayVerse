@@ -1,243 +1,159 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import axios from "axios";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Alert, Avatar, Box, Button, Link as MuiLink, TextField, Typography } from "@mui/material";
+import api, { errorText } from "../../api";
+import { safeNext, useAuth } from "../../auth";
+import { useToast } from "../../toast";
+import AuthLayout from "../../components/AuthLayout";
 
-import {
-  Box,
-  TextField,
-  Button,
-  Typography,
-  CircularProgress,
-  Snackbar,
-  Alert,
-} from "@mui/material";
-
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
-import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+const MAX_PICTURE = 5 * 1024 * 1024;
 
 const Signup = () => {
+  const { refresh } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
+  const { search } = useLocation();
 
-  const [form, setForm] = useState({
-    name: "",
-    username: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
-
-  const [profilePicture, setProfilePicture] = useState(null);
+  const [form, setForm] = useState({ name: "", username: "", email: "", password: "" });
+  const [picture, setPicture] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [pictureError, setPictureError] = useState("");
+  const [step, setStep] = useState("details");
   const [otp, setOtp] = useState("");
-  const [step, setStep] = useState("FORM");
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(0);
+  const [error, setError] = useState("");
 
-  const [toast, setToast] = useState({
-    open: false,
-    message: "",
-    severity: "success",
-  });
+  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
 
-  const showToast = (message, severity = "success") => {
-    setToast({ open: true, message, severity });
+  useEffect(() => {
+    if (!wait) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
+  // The server says in words which field it rejected, so show its message under that field.
+  const field = (name) => {
+    const rejected = error.toLowerCase().includes(name === "username" ? "username" : `${name} `);
+    return {
+      name,
+      required: true,
+      value: form[name],
+      onChange: (e) => {
+        setForm({ ...form, [name]: e.target.value });
+        setError("");
+      },
+      error: rejected,
+      helperText: rejected ? error : undefined,
+    };
   };
 
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const choosePicture = (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return setPictureError("Choose an image file.");
+    if (file.size > MAX_PICTURE) return setPictureError("That picture is over 5 MB. Choose a smaller one.");
+    setPictureError("");
+    setPicture(file);
+    setPreview(URL.createObjectURL(file));
+  };
 
-  const handleSubmit = async (e) => {
+  const sendCode = async () => {
+    const data = new FormData();
+    Object.entries(form).forEach(([key, value]) => data.append(key, value));
+    if (picture) data.append("profilePicture", picture);
+
+    setBusy(true);
+    setError("");
+    try {
+      await api.post("/users/signup", data);
+      setStep("code");
+      setOtp("");
+      setWait(30);
+      toast(`Code sent to ${form.email}`);
+    } catch (err) {
+      setError(errorText(err, "Could not send the code. Please try again."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verify = async (e) => {
     e.preventDefault();
-
-    if (form.password !== form.confirmPassword) {
-      showToast("Passwords do not match", "error");
-      return;
-    }
-
-    const formData = new FormData();
-    Object.entries(form).forEach(([key, value]) => {
-      if (key !== "confirmPassword") {
-        formData.append(key, value);
-      }
-    });
-    if (profilePicture) formData.append("profilePicture", profilePicture);
-
+    setBusy(true);
+    setError("");
     try {
-      setLoading(true);
-      await axios.post(`${BACKEND_URL}/api/users/signup`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-
-      showToast("OTP sent to your email", "success");
-      setStep("OTP");
+      await api.post("/users/signup/verify-otp", { email: form.email, otp: otp.trim() });
     } catch (err) {
-      showToast(
-        err?.response?.data?.message || "Signup failed",
-        "error"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const verifyOtp = async () => {
-    if (!otp) {
-      showToast("Please enter OTP", "warning");
+      setError(errorText(err, "Could not check the code. Please try again."));
+      setBusy(false);
       return;
     }
 
     try {
-      setLoading(true);
-      await axios.post(`${BACKEND_URL}/api/users/signup/verify-otp`, {
-        email: form.email,
-        otp,
-      });
-
-      showToast("Signup successful! Please login", "success");
-
-      setTimeout(() => {
-        navigate("/login");
-      }, 1200);
-    } catch (err) {
-      showToast(
-        err?.response?.data?.message || "OTP verification failed",
-        "error"
-      );
-    } finally {
-      setLoading(false);
+      await api.post("/users/login", { email: form.email, password: form.password });
+      if (!(await refresh())) throw new Error("No session");
+      navigate(new URLSearchParams(search).get("next") ? safeNext(search) : "/profile?edit=1", { replace: true });
+    } catch {
+      toast("Your account is ready. Log in to continue.", "info");
+      navigate(`/login${search}`);
     }
   };
 
-  return (
-    <>
-      <Box sx={{ minHeight: "100vh", display: "flex" }}>
-        <Box
-          sx={{
-            width: "420px",
-            minHeight: "100vh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "rgba(15,15,30,0.95)",
-            color: "#ffffff",
-            px: 4,
-          }}
-        >
-          <Box sx={{ width: "100%" }}>
-            <Typography
-              variant="h4"
-              sx={{
-                fontWeight: 700,
-                mb: 1,
-                background:
-                  "linear-gradient(135deg, #6c5ce7, #a29bfe)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              Create Account
-            </Typography>
+  const submitDetails = (e) => {
+    e.preventDefault();
+    sendCode();
+  };
 
-            <Typography sx={{ color: "#cfcfff", mb: 4 }}>
-              Join XPlayVerse and start your journey
-            </Typography>
-
-            {step === "FORM" ? (
-              <Box component="form" onSubmit={handleSubmit}>
-                <TextField fullWidth label="Full Name" name="name" value={form.name} onChange={handleChange} required sx={inputStyle} />
-                <TextField fullWidth label="Username" name="username" value={form.username} onChange={handleChange} required sx={inputStyle} />
-                <TextField fullWidth label="Email" name="email" value={form.email} onChange={handleChange} required sx={inputStyle} />
-                <TextField fullWidth label="Password" type="password" name="password" value={form.password} onChange={handleChange} required sx={inputStyle} />
-                <TextField fullWidth label="Confirm Password" type="password" name="confirmPassword" value={form.confirmPassword} onChange={handleChange} required sx={{ ...inputStyle, mb: 2 }} />
-
-                <Button
-                  component="label"
-                  variant="outlined"
-                  startIcon={profilePicture ? <CheckCircleIcon /> : <PhotoCameraIcon />}
-                  disabled={Boolean(profilePicture)}
-                  sx={{
-                    mb: 2,
-                    color: profilePicture ? "#2ecc71" : "#ffffff",
-                    borderColor: profilePicture ? "#2ecc71" : "#6c5ce7",
-                    "&.Mui-disabled": {
-                      color: "#2ecc71",
-                      borderColor: "#2ecc71",
-                    },
-                  }}
-                >
-                  {profilePicture ? "Image Uploaded Successfully" : "Upload Profile Picture"}
-                  {!profilePicture && (
-                    <input
-                      hidden
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        setProfilePicture(e.target.files[0]);
-                        showToast("Profile image uploaded successfully", "info");
-                      }}
-                    />
-                  )}
-                </Button>
-
-                <Button fullWidth type="submit" startIcon={<PersonAddIcon />} disabled={loading} sx={primaryButton}>
-                  {loading ? <CircularProgress size={22} color="inherit" /> : "Begin Journey"}
-                </Button>
-
-                <Typography sx={{ mt: 3, fontSize: "0.9rem" }}>
-                  Already have an account?{" "}
-                  <Link to="/login" style={{ color: "#a29bfe" }}>
-                    Login
-                  </Link>
-                </Typography>
-              </Box>
-            ) : (
-              <Box>
-                <TextField fullWidth label="Enter OTP" value={otp} onChange={(e) => setOtp(e.target.value)} sx={inputStyle} />
-                <Button fullWidth sx={primaryButton} onClick={verifyOtp} disabled={loading}>
-                  {loading ? <CircularProgress size={22} color="inherit" /> : "Verify OTP"}
-                </Button>
-              </Box>
-            )}
+  if (step === "code") {
+    return (
+      <AuthLayout title="Enter your code" text={`We sent a code to ${form.email}. It works for 5 minutes.`}>
+        <Box component="form" onSubmit={verify} sx={{ display: "grid", gap: 2 }}>
+          <TextField required autoFocus label="Code" value={otp} onChange={(e) => setOtp(e.target.value)}
+            autoComplete="one-time-code" error={Boolean(error)} helperText={error || undefined}
+            slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 6 } }} />
+          <Button type="submit" variant="contained" loading={busy}>Create account</Button>
+          <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 1 }}>
+            <Button disabled={busy} onClick={() => { setStep("details"); setError(""); }}>Change details</Button>
+            <Button disabled={busy || wait > 0} onClick={sendCode}>
+              {wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}
+            </Button>
           </Box>
         </Box>
+      </AuthLayout>
+    );
+  }
 
-        <Box sx={{ flex: 1, display: { xs: "none", md: "flex" } }}>
-          <Box
-            component="img"
-            src="https://images.unsplash.com/photo-1542751371-adc38448a05e"
-            alt="Gaming"
-            sx={{ width: "100%", height: "100%", objectFit: "cover" }}
-          />
+  const fieldShown = ["name", "username", "email", "password"].some((name) => field(name).error);
+
+  return (
+    <AuthLayout title="Create your account" text="Set up a player, then join a squad.">
+      <Box component="form" onSubmit={submitDetails} sx={{ display: "grid", gap: 2 }}>
+        {error && !fieldShown && <Alert severity="error">{error}</Alert>}
+        <TextField {...field("name")} label="Name" autoComplete="name" />
+        <TextField {...field("username")} label="Username" autoComplete="username" />
+        <TextField {...field("email")} type="email" label="Email" autoComplete="email" />
+        <TextField {...field("password")} type="password" label="Password" autoComplete="new-password" />
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+          <Avatar variant="rounded" src={preview || undefined} alt={preview ? "Your picture" : ""} sx={{ width: 56, height: 56, bgcolor: "raised.main", color: "text.secondary" }} />
+          <Box>
+            <Button component="label" variant="outlined" size="small">
+              {picture ? "Change picture" : "Add a picture"}
+              <Box component="input" type="file" accept="image/*" onChange={choosePicture} sx={{ position: "absolute", width: 1, height: 1, opacity: 0 }} />
+            </Button>
+            <Typography color={pictureError ? "error" : "text.secondary"} role={pictureError ? "alert" : undefined} sx={{ fontSize: "0.85rem", mt: 0.5 }}>
+              {pictureError || "Optional, up to 5 MB"}
+            </Typography>
+          </Box>
         </Box>
+        <Button type="submit" variant="contained" loading={busy}>Send code</Button>
+        <Typography color="text.secondary">
+          Have an account? <MuiLink component={Link} to={`/login${search}`} color="primary.light">Log in</MuiLink>
+        </Typography>
       </Box>
-
-      <Snackbar
-        open={toast.open}
-        autoHideDuration={3500}
-        onClose={() => setToast({ ...toast, open: false })}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <Alert severity={toast.severity} sx={{ width: "100%" }}>
-          {toast.message}
-        </Alert>
-      </Snackbar>
-    </>
+    </AuthLayout>
   );
-};
-
-const inputStyle = {
-  mb: 2,
-  "& input": { color: "#ffffff" },
-  "& label": { color: "#cfcfff" },
-  "& fieldset": { borderColor: "#3a3a5a" },
-};
-
-const primaryButton = {
-  py: 1.2,
-  mb: 2,
-  background: "linear-gradient(135deg, #6c5ce7, #4a3fcf)",
-  color: "white",
 };
 
 export default Signup;

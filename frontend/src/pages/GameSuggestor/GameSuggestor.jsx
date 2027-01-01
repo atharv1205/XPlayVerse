@@ -1,264 +1,96 @@
-import { useState } from "react";
-import Navbar from "../Navbar/Navbar";
-import axios from "axios";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Card,
-  CardContent,
-  CardMedia,
-  CircularProgress,
-  Chip,
-  Divider,
-} from "@mui/material";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
-import StarIcon from "@mui/icons-material/Star";
+import { useEffect, useRef, useState } from "react";
+import { Box, Button, Link as MuiLink, Paper, TextField, Typography } from "@mui/material";
+import api, { errorText } from "../../api";
+import PageHead from "../../components/PageHead";
+import EmptyState from "../../components/EmptyState";
+import GameCard from "../../components/GameCard";
+import Loading from "../../components/Loading";
+import Markdown from "../../components/Markdown";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+const examples = [
+  "Shooters like Valorant that run on a modest PC",
+  "Relaxed co-op games for two friends",
+  "Competitive games with short matches",
+];
 
-export default function GameSuggestor() {
+const GameSuggestor = () => {
   const [query, setQuery] = useState("");
+  const [answer, setAnswer] = useState(null);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [aiText, setAiText] = useState(null);
-  const [games, setGames] = useState([]);
+  const request = useRef(null);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!query.trim()) return;
+  useEffect(() => () => request.current?.abort(), []);
 
+  const ask = async (text) => {
+    if (!text.trim()) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setQuery(text);
+    setAnswer(null);
+    setError("");
     setLoading(true);
-    setAiText(null);
-    setGames([]);
-
     try {
-      const res = await axios.post(`${BACKEND_URL}/api/ai/recommend`, {
-        query,
-      });
-      if (res.data.ok) {
-        setAiText(res.data.aiText);
-        setGames(res.data.rawgResults || []);
-      } else {
-        setAiText("No recommendations returned.");
-      }
+      const { data } = await api.post("/ai/recommend", { query: text.trim() }, { signal: controller.signal });
+      setAnswer(data);
     } catch (err) {
-      console.error(err);
-      setAiText("Server error. Check console.");
-    } finally {
-      setLoading(false);
+      if (controller.signal.aborted) return;
+      setError(errorText(err, "Could not get suggestions."));
     }
+    setLoading(false);
   };
+
+  const submit = (e) => {
+    e.preventDefault();
+    ask(query);
+  };
+
+  const games = answer?.rawgResults || [];
 
   return (
     <>
-      <Navbar />
+      <PageHead title="Ask for a suggestion" text="Describe what you feel like playing." />
 
-      <Box
-        className="container-fluid"
-        sx={{
-          mt: "100px",
-          px: 4,
-          minHeight: "100vh",
-          color: "#ffffff",
-        }}
-      >
-        <Typography
-          variant="h4"
-          textAlign="center"
-          sx={{
-            fontWeight: 700,
-            mb: 1,
-            background: "linear-gradient(135deg, #6c5ce7, #a29bfe)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-          }}
-        >
-          AI Game Suggestor
-        </Typography>
-
-        <Typography textAlign="center" sx={{ color: "#cfcfff", mb: 4 }}>
-          Ask for personalized game recommendations using natural language
-        </Typography>
-
-        <Box
-          component="form"
-          onSubmit={handleSubmit}
-          sx={{
-            maxWidth: "700px",
-            mx: "auto",
-            display: "flex",
-            gap: 2,
-            mb: 5,
-          }}
-        >
-          <TextField
-            fullWidth
-            placeholder='e.g., "FPS games like Valorant"'
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            sx={{
-              "& input": { color: "#ffffff" },
-              "& fieldset": { borderColor: "#3a3a5a" },
-              background: "rgba(20,20,40,0.8)",
-              borderRadius: "8px",
-            }}
-          />
-
-          <Button
-            type="submit"
-            disabled={loading}
-            startIcon={<AutoAwesomeIcon />}
-            sx={{
-              px: 3,
-              background: "linear-gradient(135deg, #6c5ce7, #4a3fcf)",
-              color: "white",
-            }}
-          >
-            {loading ? "Thinking..." : "Suggest"}
-          </Button>
-        </Box>
-
-        {loading && (
-          <Box sx={{ textAlign: "center", mt: 4 }}>
-            <CircularProgress color="inherit" />
-          </Box>
-        )}
-
-        {aiText && (
-          <Box
-            sx={{
-              maxWidth: "900px",
-              mx: "auto",
-              mb: 6,
-              background: "rgba(20,20,40,0.7)",
-              border: "1px solid #3a3a5a",
-              borderRadius: "12px",
-              p: 3,
-            }}
-          >
-            <Typography variant="h6" sx={{ mb: 2, color: "#a29bfe" }}>
-              AI Explanation
-            </Typography>
-
-            <Divider
-              sx={{
-                mb: 2,
-                background:
-                  "linear-gradient(to right, transparent, #6c5ce7, transparent)",
-              }}
-            />
-
-            <Box
-              sx={{
-                "& p": { color: "#e0e0ff", lineHeight: 1.7 },
-                "& li": { color: "#e0e0ff" },
-                "& strong": { color: "#ffffff" },
-              }}
-            >
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {aiText}
-              </ReactMarkdown>
-            </Box>
-          </Box>
-        )}
-
-        {games.length > 0 && (
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "repeat(5, 1fr)",
-              gap: "24px",
-            }}
-          >
-            {games.map((g) => (
-              <Card
-                key={g.id}
-                sx={{
-                  background: "rgba(15,15,30,0.9)",
-                  border: "1px solid #3a3a5a",
-                  borderRadius: "14px",
-                  transition: "0.3s",
-                  "&:hover": {
-                    transform: "translateY(-6px)",
-                    boxShadow: "0 12px 25px rgba(108,92,231,0.35)",
-                    borderColor: "#6c5ce7",
-                  },
-                }}
-              >
-                <CardMedia
-                  component="img"
-                  height="180"
-                  image={
-                    g.background_image ||
-                    "https://via.placeholder.com/400x225?text=Game+Image"
-                  }
-                  alt={g.name}
-                  onError={(e) =>
-                    (e.target.src =
-                      "https://via.placeholder.com/400x225?text=Game+Image")
-                  }
-                />
-
-                <CardContent sx={{ color: "#ffffff" }}>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontSize: "1rem",
-                      fontWeight: 600,
-                      mb: 1,
-                      color: "#ffffff",
-                    }}
-                  >
-                    {g.name}
-                  </Typography>
-
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0.5,
-                      mb: 1,
-                    }}
-                  >
-                    <StarIcon sx={{ fontSize: "1rem", color: "#fbc531" }} />
-                    <Typography fontSize="0.9rem" sx={{ color: "#ffffff" }}>
-                      {g.rating || "N/A"}
-                    </Typography>
-                  </Box>
-
-                  <Typography
-                    fontSize="0.8rem"
-                    sx={{ color: "#cfcfff", mb: 1 }}
-                  >
-                    Released: {g.released || "N/A"}
-                  </Typography>
-
-                  {g.genres && (
-                    <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap" }}>
-                      {g.genres.map((x) => (
-                        <Chip
-                          key={x.id}
-                          label={x.name}
-                          size="small"
-                          sx={{
-                            background:
-                              "linear-gradient(135deg, rgba(108,92,231,0.25), rgba(74,63,207,0.25))",
-                            color: "#ffffff",
-                            border: "1px solid rgba(108,92,231,0.6)",
-                          }}
-                        />
-                      ))}
-                    </Box>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </Box>
-        )}
+      <Box component="form" onSubmit={submit} sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, maxWidth: 680 }}>
+        <TextField label="Your question" value={query} onChange={(e) => setQuery(e.target.value)} sx={{ flex: "1 1 240px", width: "auto" }} />
+        <Button type="submit" variant="contained" disabled={loading || !query.trim()}>Suggest games</Button>
       </Box>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1.5, mb: 3 }}>
+        {examples.map((text) => (
+          <Button key={text} size="small" variant="outlined" disabled={loading} onClick={() => ask(text)} sx={{ textAlign: "left" }}>{text}</Button>
+        ))}
+      </Box>
+
+      {loading ? (
+        <Loading label="Thinking" />
+      ) : error ? (
+        <EmptyState title={error}>
+          <Button variant="outlined" disabled={!query.trim()} onClick={() => ask(query)}>Try again</Button>
+        </EmptyState>
+      ) : !answer ? (
+        <EmptyState title="No suggestions yet" text="Ask a question or pick one of the examples." />
+      ) : !answer.aiText && !games.length ? (
+        <EmptyState title="Nothing came back" text="Try describing it differently." />
+      ) : (
+        <Box aria-live="polite">
+          {answer.aiText && (
+            <Paper variant="outlined" sx={{ p: 2.5, mb: 3, maxWidth: 780 }}><Markdown>{answer.aiText}</Markdown></Paper>
+          )}
+          {games.length > 0 && (
+            <>
+              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: "repeat(auto-fill, minmax(min(240px, 100%), 1fr))" }}>
+                {games.map((g) => <GameCard key={g.id} game={g} />)}
+              </Box>
+              <Typography sx={{ mt: 3, fontSize: "0.85rem" }}>
+                <MuiLink href="https://rawg.io" target="_blank" rel="noopener noreferrer" color="primary.light">Game data from RAWG</MuiLink>
+              </Typography>
+            </>
+          )}
+        </Box>
+      )}
     </>
   );
-}
+};
+
+export default GameSuggestor;

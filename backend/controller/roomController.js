@@ -1,27 +1,26 @@
 import Room from '../models/Rooms.js';
 
-export const GETROOM = async (req, res) => {
+export const GETROOM = async (req, res, next) => {
   try {
-    const rooms = await Room.find({});
-    res.json(rooms);
+    res.json(await Room.find({}));
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 };
 
-export const POSTROOM = async (req, res) => {
-  const { name } = req.body;
-  if (!name) return res.status(400).json({ message: 'Room name is required' });
-
+export const POSTROOM = async (req, res, next) => {
   try {
-    let room = await Room.findOne({ name });
-    if (room) return res.status(400).json({ message: 'Room already exists' });
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    if (!name) return res.status(400).json({ message: 'Room name is required' });
+    if (name.length > 50) return res.status(400).json({ message: 'Room name can have at most 50 characters' });
+    // "squad:<id>" is the private chat of a squad.
+    if (name.toLowerCase().startsWith('squad:')) {
+      return res.status(400).json({ message: 'Room names cannot start with "squad:"' });
+    }
 
-    room = new Room({ name });
-    await room.save();
-    res.status(201).json(room);
+    if (await Room.exists({ name })) return res.status(409).json({ message: 'Room already exists' });
+    res.status(201).json(await Room.create({ name }));
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 };
-

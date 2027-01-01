@@ -1,16 +1,35 @@
-version: "3.9"
-
+# Put JWT_SECRET (and any optional keys) in backend/.env first, see backend/.env.example.
 services:
+  mongo:
+    image: mongo:7
+    container_name: xplayverse-mongo
+    volumes:
+      - mongo-data:/data/db
+
   backend:
     build: ./backend
     container_name: xplayverse-backend
+    env_file: ./backend/.env
+    # These win over backend/.env, because inside Docker the addresses are different.
+    environment:
+      PORT: 3000
+      URL: mongodb://mongo:27017/xplayverse
+      FRONTEND_URL: http://localhost:5173
     ports:
       - "3000:3000"
+    depends_on:
+      - mongo
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_BACKEND_URL: http://localhost:3000
     container_name: xplayverse-frontend
     ports:
       - "5173:80"
     depends_on:
       - backend
+
+volumes:
+  mongo-data:

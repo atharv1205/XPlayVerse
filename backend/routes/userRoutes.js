@@ -1,16 +1,19 @@
 import express from "express";
-import { upload, uploadToCloudinaryMiddleware } from "../middleware/uploadMiddleware.js";
+import { upload } from "../middleware/uploadMiddleware.js";
 import { GET, GETBYID, LOGIN, DELETE, UPDATE, LOGOUT, SEND_SIGNUP_OTP, VERIFY_SIGNUP_OTP } from "../controller/userController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
-import loginRateLimiter from "../middleware/loginRateLimiter.js";
+import { loginLimiter, signupLimiter, verifyLimiter } from "../middleware/rateLimiters.js";
+import { validateId } from "../middleware/validateId.js";
 
 const userRouter = express.Router();
 
-userRouter.get('/', GET);
+userRouter.param('id', validateId);
+
+userRouter.get('/', authMiddleware, GET);
 userRouter.get('/:id', authMiddleware, GETBYID);
-userRouter.post('/signup', upload.single('profilePicture'), uploadToCloudinaryMiddleware, SEND_SIGNUP_OTP);
-userRouter.post("/signup/verify-otp", VERIFY_SIGNUP_OTP);
-userRouter.post('/login', loginRateLimiter, LOGIN);
+userRouter.post('/signup', signupLimiter, upload.single('profilePicture'), SEND_SIGNUP_OTP);
+userRouter.post("/signup/verify-otp", verifyLimiter, VERIFY_SIGNUP_OTP);
+userRouter.post('/login', loginLimiter, LOGIN);
 userRouter.put('/:id', authMiddleware, UPDATE);
 userRouter.delete('/:id', authMiddleware, DELETE);
 userRouter.post('/logout', LOGOUT);

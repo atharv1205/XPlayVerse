@@ -1,227 +1,66 @@
-import React from "react";
 import { Link } from "react-router-dom";
-import { Box, Typography, Button, Divider } from "@mui/material";
+import { Box, Button, Paper, Typography } from "@mui/material";
+import { useAuth } from "../../auth";
+import ExampleSquad from "../../components/ExampleSquad";
 
-const features = [
-  {
-    title: "Community Feeds",
-    description:
-      "Share posts, images, and updates with the gaming community. Engage with other players and stay connected across XPlayVerse.",
-    image:
-      "/feeds.png",
-  },
-  {
-    title: "SquadVerse Chat",
-    description:
-  "Create chat rooms for your squad, communicate in real-time, and build strategies together using Socket-powered chat, enhanced with Gemini-powered smart reply suggestions based on the latest message.",
-    image:
-      "/chat.png",
-  },
-  {
-    title: "Trending Games Leaderboard",
-    description:
-      "Discover top trending games powered by live RAWG data with rankings, ratings, and release dates.",
-    image:
-      "/leaderboard.png",
-  },
-  {
-    title: "AI Game Suggestor",
-    description:
-      "Get intelligent AI-powered game recommendations using natural language queries.",
-    image:
-      "/suggest.png",
-  },
-  {
-    title: "Verified Profiles",
-    description:
-      "Stand out in the community with verified profiles that build trust and credibility.",
-    image:
-      "/badge.png",
-  },
+const steps = [
+  { title: "Say what you play", text: "Add your games, skill, region and the hours you are usually on. Every squad then gets a match score that tells you why it fits." },
+  { title: "Take a seat", text: "Pick an open seat in a squad, or post your own in a sentence and let AI fill in the form. The chat opens the moment you join." },
+  { title: "Play, then vouch", text: "Afterwards, say who showed up and who you would play with again. That record follows every player." },
 ];
 
 const Home = () => {
+  const { user } = useAuth();
+
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        background:
-          "radial-gradient(circle at top, #0f1026, #05050f)",
-        color: "#ffffff",
-        px: { xs: 2, md: 8 },
-        pt: "90px",
-      }}
-    >
-      <Box
-        sx={{
-          maxWidth: "1100px",
-          mx: "auto",
-          mb: 6,
-          position: "relative",
-        }}
-      >
-        <Box
-          component="img"
-          src="/banner.png"
-          alt="Gaming Hero"
-          sx={{
-            width: "100%",
-            height: "420px",
-            objectFit: "cover",
-            borderRadius: "20px",
-            maskImage:
-              "linear-gradient(to bottom, black 70%, transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, black 70%, transparent 100%)",
-            opacity: 0.85,
-          }}
-        />
-      </Box>
-
-      <Box textAlign="center" sx={{ mb: 10, mt: 4 }}>
-        <Typography
-          variant="h2"
-          sx={{
-            fontWeight: 800,
-            mb: 2,
-            background:
-              "linear-gradient(135deg, #6c5ce7, #a29bfe)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-          }}
-        >
-          Welcome to XPlayVerse
-        </Typography>
-
-        <Typography
-          sx={{
-            maxWidth: "820px",
-            mx: "auto",
-            color: "#d8d8ff",
-            fontSize: "1.1rem",
-            mb: 4,
-          }}
-        >
-          The ultimate gaming platform where players connect, compete,
-          discover trending games, chat with squads, and rise through the ranks.
-        </Typography>
-
-        <Box sx={{ display: "flex", justifyContent: "center", gap: 2 }}>
-          <Button
-            component={Link}
-            to="/login"
-            sx={{
-              px: 4,
-              py: 1.3,
-              fontWeight: 600,
-              background:
-                "linear-gradient(135deg, #6c5ce7, #4a3fcf)",
-              color: "white",
-            }}
-          >
-            Login
-          </Button>
-          <Button
-            component={Link}
-            to="/signup"
-            variant="outlined"
-            sx={{
-              px: 4,
-              py: 1.3,
-              fontWeight: 600,
-              color: "#ffffff",
-              borderColor: "#6c5ce7",
-            }}
-          >
-            Signup
-          </Button>
+    <Box sx={{ maxWidth: 1160, mx: "auto", px: { xs: 2, md: 4 } }}>
+      <Box component="header" sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", py: 2.5 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+          <Box component="img" src="/logo.png" alt="" sx={{ width: 38, height: 38 }} />
+          <Typography variant="h3" component="span">XPlayVerse</Typography>
         </Box>
+        {user ? <Button component={Link} to="/squads">Open the app</Button> : <Button component={Link} to="/login">Log in</Button>}
       </Box>
 
-      {features.map((feature, index) => (
-        <Box key={index} sx={{ mb: 12 }}>
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: {
-                xs: "column",
-                md: index % 2 === 0 ? "row" : "row-reverse",
-              },
-              alignItems: "center",
-              gap: 6,
-            }}
-          >
-            <Box sx={{ flex: 1 }}>
-              <Box
-                component="img"
-                src={feature.image}
-                alt={feature.title}
-                sx={{
-                  width: "100%",
-                  height: "auto",
-                  objectFit: "cover",
-                  borderRadius: "16px",
-                  border: "1px solid #3a3a5a",
-                }}
-              />
-            </Box>
-
-            <Box sx={{ flex: 1 }}>
-              <Typography
-                variant="h4"
-                sx={{
-                  fontWeight: 700,
-                  mb: 2,
-                  background:
-                    "linear-gradient(135deg, #6c5ce7, #a29bfe)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                {feature.title}
-              </Typography>
-
-              <Typography
-                sx={{
-                  color: "#d8d8ff",
-                  fontSize: "1.05rem",
-                  lineHeight: 1.7,
-                }}
-              >
-                {feature.description}
-              </Typography>
+      <Box component="main">
+        <Box sx={{ display: "grid", gap: { xs: 5, md: 8 }, alignItems: "center", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "1.1fr 1fr" }, py: { xs: 5, md: 11 } }}>
+          <Box>
+            <Typography variant="h1">Never queue alone again</Typography>
+            <Typography color="text.secondary" sx={{ mt: 2.5, mb: 4, fontSize: "1.2rem", maxWidth: 480 }}>
+              Find people to play with tonight, matched on game, skill, region and time. Everyone carries a record of showing up.
+            </Typography>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+              <Button variant="contained" size="large" component={Link} to={user ? "/squads" : "/signup"}>{user ? "Find your squad" : "Create your account"}</Button>
+              <Button variant="outlined" size="large" component={Link} to="/games">See popular games</Button>
             </Box>
           </Box>
-
-          <Divider
-            sx={{
-              mt: 10,
-              background:
-                "linear-gradient(to right, transparent, #6c5ce7, transparent)",
-            }}
-          />
+          <ExampleSquad />
         </Box>
-      ))}
 
-      <Box
-        sx={{
-          textAlign: "center",
-          py: 6,
-          borderTop: "1px solid #3a3a5a",
-          mt: 6,
-        }}
-      >
-        <Typography sx={{ color: "#cfcfff", mb: 1 }}>
-          Developed by <strong>Atharva Dudhe</strong>
-        </Typography>
+        <Typography variant="h2" sx={{ mb: 4 }}>How it works</Typography>
+        <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: { xs: 4, md: 5 }, gridTemplateColumns: { md: "repeat(3, 1fr)" } }}>
+          {steps.map((s, i) => (
+            <Box component="li" key={s.title} sx={{ borderTop: 2, borderColor: "primary.main", pt: 2.5 }}>
+              <Typography variant="h3">{i + 1}. {s.title}</Typography>
+              <Typography color="text.secondary" sx={{ mt: 1 }}>{s.text}</Typography>
+            </Box>
+          ))}
+        </Box>
 
-        <Typography sx={{ color: "#9fa0ff", fontSize: "0.9rem" }}>
-          Built with ❤️ using MERN Stack
-        </Typography>
+        <Paper variant="outlined" sx={{ my: { xs: 7, md: 11 }, p: { xs: 3, md: 5 }, display: "flex", flexWrap: "wrap", gap: 3, alignItems: "center", justifyContent: "space-between" }}>
+          <Box sx={{ maxWidth: 600 }}>
+            <Typography variant="h2">Already have a group?</Typography>
+            <Typography color="text.secondary" sx={{ mt: 1 }}>
+              Post the squad and send one link. Your friends see the time, the game and the open seats before they ever sign up.
+            </Typography>
+          </Box>
+          <Button variant="contained" size="large" component={Link} to="/squads?new=1">Post a squad</Button>
+        </Paper>
+      </Box>
 
-        <Typography sx={{ color: "#6f70ff", fontSize: "0.8rem", mt: 1 }}>
-          © {new Date().getFullYear()} XPlayVerse. All rights reserved.
-        </Typography>
+      <Box component="footer" sx={{ borderTop: 1, borderColor: "divider", py: 4, color: "text.secondary", display: "flex", flexWrap: "wrap", gap: 2, justifyContent: "space-between" }}>
+        <Typography>Developed by <strong>Atharva Dudhe</strong>. Built with love on the MERN stack.</Typography>
+        <Typography>© {new Date().getFullYear()} XPlayVerse</Typography>
       </Box>
     </Box>
   );
