@@ -1,0 +1,27 @@
+# One free Render service runs the API and serves the built site, so the login cookie is first-party.
+services:
+  - type: web
+    name: xplayverse-squads
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: cd frontend && npm ci --include=dev && npm run build && cd ../backend && npm ci --omit=dev
+    startCommand: cd backend && node index.js
+    healthCheckPath: /api/squads/options
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20.20.2
+      - key: JWT_SECRET
+        generateValue: true
+      # Render asks for these when the service is created.
+      - key: URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false

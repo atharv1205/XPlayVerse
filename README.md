@@ -59,6 +59,18 @@ You need Node 20 or newer and MongoDB.
 
 With Docker, `docker compose up --build` starts MongoDB, the backend and the frontend together.
 
+## Deploy
+
+`render.yaml` describes one free [Render](https://render.com) service that builds the frontend and serves it together with the API.
+In Render choose **New > Blueprint**, pick this repository and fill in the values it asks for:
+
+- `URL`: a MongoDB Atlas connection string, with the database name in it
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: from the Google Cloud console
+- `GOOGLE_CALLBACK_URL`: `https://<your service>.onrender.com/api/auth/google/callback`, also added as a redirect URI in Google
+
+Optional keys from `backend/.env.example` can be added later under **Environment**. Render's free plan blocks the ports that send email, so
+players sign in with Google there. It also sleeps after 15 quiet minutes, and squad reminders wait until it wakes up.
+
 ## Tests
 
 ```bash

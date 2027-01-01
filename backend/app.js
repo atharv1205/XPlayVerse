@@ -20,6 +20,7 @@ import initGooglePassport from "./config/passportGoogle.js";
 import { checkOrigin } from "./middleware/checkOrigin.js";
 
 import { fileURLToPath } from "url";
+import fs from "fs";
 import path from "path";
 import http from "http";
 import { Server } from "socket.io";
@@ -28,6 +29,10 @@ import { socketHandler } from "./sockets/socketHandler.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// On Render the site and the API share one address, which Render provides.
+if (!process.env.FRONTEND_URL && process.env.RENDER_EXTERNAL_URL) {
+  process.env.FRONTEND_URL = process.env.RENDER_EXTERNAL_URL;
+}
 const FRONTEND_URL = process.env.FRONTEND_URL;
 
 export const app = express();
@@ -63,6 +68,16 @@ export const io = new Server(server, {
 
 app.set("io", io);
 socketHandler(io);
+
+// The built site, when it is there. Without it this server is only the API.
+const site = path.join(__dirname, "../frontend/dist");
+if (process.env.NODE_ENV === "production" && fs.existsSync(path.join(site, "index.html"))) {
+  app.use("/assets", express.static(path.join(site, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
+  app.use(express.static(site));
+  app.get(/^\/(?!api(\/|$)|uploads\/)/, (req, res) => {
+    res.set("Cache-Control", "no-cache").sendFile(path.join(site, "index.html"));
+  });
+}
 
 app.get("/", (req, res) => {
   res.send("<h1>Welcome to XPlayVerse!!</h1>");
