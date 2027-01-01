@@ -5,6 +5,14 @@
 XPlayVerse is a full-stack MERN app for gamers who are tired of queueing alone. Post a squad with open seats, get matched with
 players by game, skill, region and time, talk in a live squad chat, and build a record of showing up.
 
+**[Open the live app](https://xplayverse-squads.onrender.com)** and sign in with Google.
+
+![The XPlayVerse home page](docs/images/home.jpg)
+
+| Squad board with match scores | Popular games |
+| --- | --- |
+| ![The squad board](docs/images/squads.jpg) | ![The games page](docs/images/games.jpg) |
+
 ## What it does
 
 | | |
@@ -108,6 +116,6 @@ The backend tests need a running MongoDB and use their own test databases. Set `
 
 ## Author
 
-Atharva Dudhe, [LinkedIn](https://www.linkedin.com/in/atharva-dudhe/)
+Atharva Dudhe, [GitHub](https://github.com/atharv1205), [LinkedIn](https://www.linkedin.com/in/atharva-dudhe/)
 
 Game data from [RAWG](https://rawg.io). Built with React, Express, MongoDB and a lot of open-source work.

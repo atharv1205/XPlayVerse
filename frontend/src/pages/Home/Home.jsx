@@ -63,7 +63,7 @@ const Home = () => {
       </Box>
 
       <Box component="footer" sx={{ borderTop: 1, borderColor: "divider", py: 4, color: "text.secondary", display: "flex", flexWrap: "wrap", gap: 2, justifyContent: "space-between" }}>
-        <Typography>Developed by <strong>Atharva Dudhe</strong>. Built with love on the MERN stack.</Typography>
+        <Typography>Developed by <TextLink color="primary.light" href="https://github.com/atharv1205" target="_blank" rel="noopener" sx={{ fontWeight: 700 }}>Atharva Dudhe</TextLink>. Built with love on the MERN stack.</Typography>
         <Typography>© {new Date().getFullYear()} XPlayVerse. <TextLink color="primary.light" component={Link} to="/privacy">Privacy policy</TextLink></Typography>
       </Box>
     </Box>

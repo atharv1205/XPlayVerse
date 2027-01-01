@@ -17,6 +17,7 @@ test("a visitor is sent to sign up", () => {
   expect(screen.getByRole("link", { name: "Create your account" })).toHaveAttribute("href", "/signup");
   expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
   expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
+  expect(screen.getByRole("link", { name: "Atharva Dudhe" })).toHaveAttribute("href", "https://github.com/atharv1205");
 });
 
 test("a signed-in player is sent to the squads", () => {
