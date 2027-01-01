@@ -14,6 +14,9 @@ services:
         value: production
       - key: NODE_VERSION
         value: 20.20.2
+      # Demo gamers, squads and posts, so a new visitor does not see an empty site.
+      - key: DEMO_DATA
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       # Render asks for these when the service is created.

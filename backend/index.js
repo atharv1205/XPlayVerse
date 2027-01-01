@@ -3,6 +3,7 @@ import { server } from "./app.js";
 import "./cron/deleteInactiveUsers.js";
 import "./cron/squadReminders.js";
 import "./cron/keepAwake.js";
+import { refreshDemo } from "./cron/demoData.js";
 
 const missing = ["JWT_SECRET", "FRONTEND_URL", "URL"].filter((name) => !process.env[name]);
 if (missing.length) {
@@ -19,6 +20,7 @@ mongoose
     server.listen(PORT, () => {
       console.log(`Server running on PORT: ${PORT}`);
     });
+    refreshDemo();
   })
   .catch((err) => {
     console.error("Database Connection Failed:", err.message);
