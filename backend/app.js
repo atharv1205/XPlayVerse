@@ -83,6 +83,8 @@ app.get("/", (req, res) => {
   res.send("<h1>Welcome to XPlayVerse!!</h1>");
 });
 
+app.get("/api/health", (req, res) => res.json({ ok: true }));
+
 app.use("/api", authRoutes);
 
 app.use("/api/users", userRouter);

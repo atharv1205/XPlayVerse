@@ -85,6 +85,7 @@ Public user shape: `{ _id, name, username, profilePicture, isVerified }`. Email 
 
 | Method and path | Body or query | Returns |
 | --- | --- | --- |
+| GET /api/health (public) | | `{ ok: true }`, called every 3 minutes on Render to stay awake |
 | GET /api/me | | `{ user }` with email and `gamer` |
 | GET /api/users?search= | max 30 results, never yourself | `[publicUser]` |
 | GET /api/users/:id | | publicUser plus `gamer`, `createdAt`, `stats` |

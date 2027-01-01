@@ -69,7 +69,8 @@ In Render choose **New > Blueprint**, pick this repository and fill in the value
 - `GOOGLE_CALLBACK_URL`: `https://<your service>.onrender.com/api/auth/google/callback`, also added as a redirect URI in Google
 
 Optional keys from `backend/.env.example` can be added later under **Environment**. Render's free plan blocks the ports that send email, so
-players sign in with Google there. It also sleeps after 15 quiet minutes, and squad reminders wait until it wakes up.
+players sign in with Google there. It also stops services after 15 quiet minutes, so the backend calls its own
+`/api/health` every 3 minutes to stay awake. That uses about 744 of the 750 free hours a month, so keep other free services suspended.
 
 ## Tests
 
