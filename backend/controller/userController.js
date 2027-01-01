@@ -11,6 +11,7 @@ import { PUBLIC_FIELDS, ownUser, publicUser } from "../utils/publicUser.js";
 import { endSession, startSession } from "../utils/session.js";
 import { overCutoff } from "../utils/squadShape.js";
 import { getStats } from "../utils/stats.js";
+import Notification from "../models/Notification.js";
 import { notifyClosed } from "./squadController.js";
 
 const OTP_LIFETIME = 5 * 60 * 1000;
@@ -130,7 +131,7 @@ export const DELETE = async (req, res, next) => {
     for (const squad of squads) {
       if (squad.host.equals(me)) {
         await Squad.updateOne({ _id: squad._id }, { status: "closed" });
-        if (squad.status === "open") notifyClosed(req, squad);
+        if (squad.status === "open") await notifyClosed(req, squad);
       } else {
         await Squad.updateOne({ _id: squad._id }, { $pull: { members: me } });
       }
@@ -141,6 +142,7 @@ export const DELETE = async (req, res, next) => {
       { $or: [{ likes: me }, { "comments.userId": me }] },
       { $pull: { likes: me, comments: { userId: me } } }
     );
+    await Notification.deleteMany({ user: me });
     await User.deleteOne({ _id: me });
 
     for (const squad of squads) io.emit("squad_updated", { _id: squad._id });

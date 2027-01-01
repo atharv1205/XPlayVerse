@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { server } from "./app.js";
 import "./cron/deleteInactiveUsers.js";
+import "./cron/squadReminders.js";
 
 const missing = ["JWT_SECRET", "FRONTEND_URL", "URL"].filter((name) => !process.env[name]);
 if (missing.length) {

@@ -15,6 +15,7 @@ players by game, skill, region and time, talk in a live squad chat, and build a 
 | **Shareable links** | A squad page opens without an account, so you can send it to friends. |
 | **AI squad form** | Write "chill Valorant tonight at 9, need 2, India" and Gemini fills in the form. |
 | **Live chat** | Private squad chat, public rooms with AI reply suggestions, and direct messages over Socket.io. |
+| **Reminders** | A bell keeps your notifications while you are away, and everyone in a squad is reminded 30 minutes before it starts. |
 | **Feed** | Posts in markdown with images, likes and comments. Squads can be posted to the feed and joined from there. |
 | **Games** | Popular games and search from RAWG, plus AI suggestions. Each game links to its open squads. |
 | **Verified badge** | Bought through PayPal. |
@@ -80,7 +81,7 @@ The backend tests need a running MongoDB and use their own test databases. Set `
 
 ## Ideas for later
 
-- Stored notifications and reminders before a squad starts
+- Reminders by email or push, for players who do not have the site open
 - Blocking and reporting players
 - Repeating squads ("every Friday at 21:00")
 - Checking a player's games through Steam login

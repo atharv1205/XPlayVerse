@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import Rating from "../models/Rating.js";
 import Squad from "../models/Squad.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
+import { notify } from "../utils/notify.js";
+import { REMIND_BEFORE } from "../utils/sendReminders.js";
 import { isOver, overCutoff, shapeSquads } from "../utils/squadShape.js";
 
 const MINUTE = 60 * 1000;
@@ -20,17 +22,13 @@ const sendChanged = (req, res, squad, status) => {
   return sendSquad(req, res, squad, status);
 };
 
-const notify = (req, userId, text, squad) =>
-  req.app.get("io").to(`user:${userId}`).emit("notify", { text, link: `/squads/${squad._id}` });
+const notifyAbout = (req, squad, userIds, text) => notify(req.app.get("io"), userIds, text, `/squads/${squad._id}`);
 
 const leaveChat = (req, userId, squad) =>
   req.app.get("io").in(`user:${userId}`).socketsLeave(`room:squad:${squad._id}`);
 
-export const notifyClosed = (req, squad) => {
-  for (const member of squad.members) {
-    if (!member.equals(squad.host)) notify(req, member, `"${squad.title}" was closed by the host`, squad);
-  }
-};
+export const notifyClosed = (req, squad) =>
+  notifyAbout(req, squad, squad.members.filter((id) => !id.equals(squad.host)), `"${squad.title}" was closed by the host`);
 
 export const listSquads = async (req, res, next) => {
   try {
@@ -80,6 +78,8 @@ export const createSquad = async (req, res, next) => {
     const wait = squad.startsAt - Date.now();
     if (wait < -10 * MINUTE) return res.status(400).json({ message: "The start time is in the past" });
     if (wait > 30 * DAY) return res.status(400).json({ message: "Pick a start time within the next 30 days" });
+    // Nobody needs a reminder for a squad they just posted or joined.
+    squad.reminded = wait <= REMIND_BEFORE;
 
     await squad.save();
     await sendChanged(req, res, squad, 201);
@@ -117,7 +117,7 @@ export const joinSquad = async (req, res, next) => {
     );
 
     if (joined) {
-      notify(req, joined.host, `${req.user.name} joined "${joined.title}"`, joined);
+      await notifyAbout(req, joined, [joined.host], `${req.user.name} joined "${joined.title}"`);
       return await sendChanged(req, res, joined);
     }
 
@@ -177,7 +177,7 @@ export const closeSquad = async (req, res, next) => {
     if (squad.status === "closed") return await sendSquad(req, res, squad);
 
     const closed = await Squad.findByIdAndUpdate(squad._id, { status: "closed" }, { returnDocument: "after" });
-    notifyClosed(req, closed);
+    await notifyClosed(req, closed);
     await sendChanged(req, res, closed);
   } catch (err) {
     next(err);
@@ -205,7 +205,7 @@ export const removeMember = async (req, res, next) => {
     if (!updated) return res.status(400).json({ message: "That player is not in this squad" });
 
     leaveChat(req, userId, squad);
-    notify(req, userId, `You were removed from "${squad.title}"`, squad);
+    await notifyAbout(req, squad, [userId], `You were removed from "${squad.title}"`);
     await sendChanged(req, res, updated);
   } catch (err) {
     next(err);

@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import Message from "./models/Message.js";
+import Notification from "./models/Notification.js";
 import Post from "./models/Post.js";
 import Rating from "./models/Rating.js";
 import Room from "./models/Rooms.js";
@@ -102,6 +103,7 @@ const run = async () => {
   await Message.deleteMany({ $or: [{ userId: { $in: old } }, { room: { $in: oldSquads.map((id) => `squad:${id}`) } }] });
   await Squad.deleteMany({ _id: { $in: oldSquads } });
   await Post.deleteMany({ userId: { $in: old } });
+  await Notification.deleteMany({ user: { $in: old } });
 
   // 2. Accounts keep their id, so a browser that is logged in as a demo gamer stays logged in.
   const hash = await bcrypt.hash(password, 10);

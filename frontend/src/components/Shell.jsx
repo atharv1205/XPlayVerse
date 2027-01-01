@@ -10,6 +10,8 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { useAuth } from "../auth";
 import { useToast } from "../toast";
 import socket from "../socket";
+import useNotifications from "../useNotifications";
+import NotificationBell from "./NotificationBell";
 import PlayerAvatar from "./PlayerAvatar";
 
 const links = [
@@ -32,6 +34,7 @@ const Shell = () => {
   const toast = useToast();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const notifications = useNotifications(user?._id);
 
   useEffect(() => {
     const onNotify = ({ text, link }) => toast(text, "info", link);
@@ -75,7 +78,10 @@ const Shell = () => {
     <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: { xs: "column", md: "row" } }}>
       {/* Desktop rail */}
       <Box component="nav" aria-label="Main" sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column", width: 220, flexShrink: 0, position: "sticky", top: 0, height: "100dvh", boxSizing: "border-box", p: 2, borderRight: 1, borderColor: "divider" }}>
-        <Box sx={{ mb: 4, mt: 0.5 }}><Brand /></Box>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 4, mt: 0.5 }}>
+          <Brand />
+          {user && <NotificationBell {...notifications} />}
+        </Box>
         {links.map(({ label, to, Icon }) => (
           <Box key={to} component={NavLink} to={to} sx={{ ...navItem, gap: 1.5, px: 1.5, py: 1.25, mb: 0.5, "&.active": { bgcolor: "raised.main", color: "text.primary", "& svg": { color: "primary.light" } } }}>
             <Icon fontSize="small" /> {label}
@@ -100,6 +106,7 @@ const Shell = () => {
         <Brand />
         {user ? (
           <Box sx={{ display: "flex", gap: 0.5 }}>
+            <NotificationBell {...notifications} />
             <IconButton component={Link} to="/profile" aria-label="Your profile" sx={{ p: 0.5 }}>{avatar}</IconButton>
             <IconButton aria-label="Log out" onClick={handleLogout}><LogoutIcon fontSize="small" /></IconButton>
           </Box>

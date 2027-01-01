@@ -46,12 +46,17 @@ gamer: {
 host: User, game: { name, image }, title (max 80), description (max 500),
 region, platform, playstyle, skill (one of SKILLS or "any"), mic: Boolean,
 size: 2..10 (total, host included), members: [User] (host first), removed: [User],
-startsAt: Date, status: "open" | "closed", timestamps
+startsAt: Date, status: "open" | "closed", reminded: Boolean, timestamps
 ```
 
 "Full" is derived (`members.length >= size`). A squad is over six hours after `startsAt`; it then leaves the board.
 
 `Rating`: `{ squad, from, to, showedUp: Boolean, playAgain: Boolean }`, unique on `(squad, from, to)`.
+
+`Notification`: `{ user, text, link, read: Boolean, createdAt }`. MongoDB deletes them after 30 days.
+
+Reminders: a job runs every minute and notifies all members of an open squad once, when it starts within 30 minutes.
+A squad posted less than 30 minutes before its start gets no reminder. Reminders are shown in the app only, not sent by email.
 
 `Post` gains an optional `squad` reference, shown in the feed as a joinable card.
 
@@ -105,6 +110,8 @@ Public user shape: `{ _id, name, username, profilePicture, isVerified }`. Email 
 | DELETE /api/posts/:id | own post only | `{ message }` |
 | GET /api/posts/user/:userId, POST /api/posts/:id/like, POST /api/posts/:id/comment | unchanged | populated post(s) |
 | GET /api/chats | | `[{ user, lastMessage: { content, createdAt, sender }, roomId }]`, newest first |
+| GET /api/notifications | | `{ items: [{ _id, text, link, read, createdAt }], unread }`, newest 30 |
+| POST /api/notifications/read | | marks all of yours as read |
 | GET /api/rooms, POST /api/rooms | | unchanged |
 | signup, verify-otp, login, logout, paypal | | unchanged paths |
 
@@ -129,7 +136,7 @@ The handshake is authenticated from the same cookie; unauthenticated sockets are
 | `join_private_chat` `{ userId }` | `previous_private_messages` `{ roomId, messages }` |
 | `send_private_message` `{ userId, content }` | `receive_private_message` message (has `roomId`) to both people |
 | | `squad_updated` `{ _id }` to everyone when a squad changes |
-| | `notify` `{ text, link }` to one user: someone joined, you were removed, squad closed |
+| | `notify` `{ _id, text, link, read, createdAt }` to one user: someone joined, you were removed, squad closed, squad starts soon |
 | | `chat_error` `{ message }` |
 
 Squad chat uses room `squad:<id>` and is only for current members. Private rooms are the two ids sorted and joined with `_`, as before, so existing chats are kept.

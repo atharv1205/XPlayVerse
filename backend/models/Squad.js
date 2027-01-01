@@ -60,6 +60,7 @@ const squadSchema = new mongoose.Schema(
     removed: [person],
     startsAt: { type: Date, required: [true, "Pick a start time"] },
     status: { type: String, enum: ["open", "closed"], default: "open" },
+    reminded: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
