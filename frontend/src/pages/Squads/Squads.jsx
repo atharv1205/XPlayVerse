@@ -113,7 +113,7 @@ const Squads = () => {
         </EmptyState>
       ) : (
         <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "repeat(2, minmax(0, 1fr))" } }}>
-          {squads.map((s) => <SquadCard key={s._id} squad={s} />)}
+          {squads.map((s, i) => <Box key={s._id} className="rise" style={{ "--i": i }} sx={{ display: "grid" }}><SquadCard squad={s} /></Box>)}
         </Box>
       )}
 

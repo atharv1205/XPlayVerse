@@ -80,7 +80,7 @@ const GameSuggestor = () => {
           {games.length > 0 && (
             <>
               <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: "repeat(auto-fill, minmax(min(240px, 100%), 1fr))" }}>
-                {games.map((g) => <GameCard key={g.id} game={g} />)}
+                {games.map((g, i) => <Box key={g.id} className="rise" style={{ "--i": i }} sx={{ display: "grid", minWidth: 0 }}><GameCard game={g} /></Box>)}
               </Box>
               <Typography sx={{ mt: 3, fontSize: "0.85rem" }}>
                 <MuiLink href="https://rawg.io" target="_blank" rel="noopener noreferrer" color="primary.light">Game data from RAWG</MuiLink>

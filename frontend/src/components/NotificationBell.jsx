@@ -16,7 +16,7 @@ const NotificationBell = ({ items, unread, markRead }) => {
   return (
     <>
       <IconButton aria-label={unread ? `Notifications, ${unread} new` : "Notifications"} aria-haspopup="dialog" onClick={open}>
-        <Badge badgeContent={unread} max={9} color="primary"><NotificationsIcon fontSize="small" /></Badge>
+        <Badge badgeContent={unread} max={9} color="primary"><NotificationsIcon key={unread} className={unread ? "ring" : undefined} fontSize="small" /></Badge>
       </IconButton>
       <Popover open={Boolean(anchor)} anchorEl={anchor} onClose={close} anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         slotProps={{ paper: { role: "dialog", "aria-label": "Notifications", sx: { width: 340, maxWidth: "calc(100vw - 32px)", maxHeight: 440 } } }}>

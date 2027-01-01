@@ -37,7 +37,17 @@ const theme = createTheme({
         { props: { color: "primary", variant: "text" }, style: { color: "#A79BFF" } },
         { props: { color: "primary", variant: "outlined" }, style: { color: "#A79BFF", borderColor: "#5B4FA8" } },
       ],
-      styleOverrides: { root: { minHeight: 42, paddingInline: 18 }, sizeSmall: { minHeight: 34, paddingInline: 12 } },
+      styleOverrides: {
+        root: {
+          minHeight: 42, paddingInline: 18,
+          transition: "background-color .2s, border-color .2s, box-shadow .25s, color .2s, transform .15s",
+          "&:active": { transform: "scale(.97)" },
+        },
+        contained: ({ ownerState, theme: t }) => ({
+          "&:hover": { boxShadow: `0 6px 24px -8px ${(t.palette[ownerState.color] ?? t.palette.primary).main}` },
+        }),
+        sizeSmall: { minHeight: 34, paddingInline: 12 },
+      },
     },
     MuiChip: { styleOverrides: { root: { borderRadius: 6, fontWeight: 500 } } },
     MuiTextField: { defaultProps: { size: "small", fullWidth: true } },

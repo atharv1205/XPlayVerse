@@ -22,12 +22,14 @@ const SquadCard = ({ squad }) => {
       variant="outlined"
       sx={{
         display: "grid", gridTemplateColumns: { xs: "84px 1fr", sm: "132px 1fr" }, overflow: "hidden", textDecoration: "none", color: "text.primary",
-        transition: "border-color .15s, background-color .15s",
-        "&:hover": { borderColor: "primary.light", bgcolor: "raised.main" },
+        transition: "border-color .2s, background-color .2s, transform .25s, box-shadow .25s",
+        "& .cover": { transition: "transform .5s cubic-bezier(.2,.7,.2,1)" },
+        "&:hover": { borderColor: "primary.light", bgcolor: "raised.main", transform: "translateY(-3px)", boxShadow: "0 14px 34px -18px #6C5CE7" },
+        "&:hover .cover": { transform: "scale(1.06)" },
         "&:focus-visible": { outline: "2px solid", outlineColor: "primary.light", outlineOffset: 2 },
       }}
     >
-      <Box sx={{ position: "relative", minHeight: 150 }}>
+      <Box sx={{ position: "relative", minHeight: 150, overflow: "hidden" }}>
         <GameCover name={squad.game.name} image={squad.game.image} sx={{ position: "absolute", inset: 0, p: { xs: 1, sm: 1.5 }, fontSize: { xs: "0.85rem", sm: "1.2rem" } }} />
       </Box>
       <Box sx={{ p: 2, minWidth: 0, display: "flex", flexDirection: "column", gap: 1 }}>

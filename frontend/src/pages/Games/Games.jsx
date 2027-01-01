@@ -51,7 +51,7 @@ const Games = () => {
           )}
         </EmptyState>
       ) : (
-        <Box sx={grid}>{result.games.map((g) => <GameCard key={g.id} game={g} />)}</Box>
+        <Box sx={grid}>{result.games.map((g, i) => <Box key={g.id} className="rise" style={{ "--i": i }} sx={{ display: "grid", minWidth: 0 }}><GameCard game={g} /></Box>)}</Box>
       )}
 
       {result?.source === "rawg" && (

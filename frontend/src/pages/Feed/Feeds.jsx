@@ -124,7 +124,7 @@ const Post = ({ post, userId, onChange, onDelete }) => {
   };
 
   return (
-    <Paper component="article" variant="outlined" sx={{ p: 2 }}>
+    <Paper component="article" className="rise" variant="outlined" sx={{ p: 2 }}>
       <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 1, mb: 1.5 }}>
         <PlayerName user={post.userId} size={40}>
           <Typography color="text.secondary" sx={{ fontSize: "0.85rem" }}>{timeLabel(post.createdAt)}</Typography>
@@ -139,7 +139,7 @@ const Post = ({ post, userId, onChange, onDelete }) => {
       )}
       {post.squad && <Box sx={{ mt: 1.5 }}><SquadCard squad={post.squad} /></Box>}
       <Box sx={{ display: "flex", gap: 1, mt: 1.5 }}>
-        <Button size="small" aria-pressed={liked} aria-label={`Like, ${likes.length} so far`} onClick={toggleLike} startIcon={liked ? <FavoriteIcon /> : <FavoriteBorderIcon />} sx={{ color: liked ? "primary.light" : "text.secondary" }}>
+        <Button size="small" aria-pressed={liked} aria-label={`Like, ${likes.length} so far`} onClick={toggleLike} startIcon={liked ? <FavoriteIcon /> : <FavoriteBorderIcon />} sx={{ color: liked ? "primary.light" : "text.secondary", "& svg": { transition: "transform .3s cubic-bezier(.3,1.8,.5,1)" }, "&:active svg": { transform: "scale(.6)" } }}>
           {likes.length}
         </Button>
         <Button size="small" aria-expanded={open} onClick={() => setOpen(!open)} startIcon={<ChatBubbleOutlineIcon />} sx={{ color: "text.secondary" }}>

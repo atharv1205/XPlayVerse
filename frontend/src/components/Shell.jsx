@@ -70,6 +70,7 @@ const Shell = () => {
 
   const navItem = {
     display: "flex", alignItems: "center", color: "text.secondary", textDecoration: "none", fontWeight: 600, borderRadius: 1,
+    transition: "color .2s, background-color .2s", "& svg": { transition: "transform .2s, color .2s" }, "&:hover svg": { transform: "scale(1.15)" },
     "&:hover": { color: "text.primary" },
     "&:focus-visible": { outline: "2px solid", outlineColor: "primary.light", outlineOffset: -2 },
   };

@@ -6,7 +6,7 @@ services:
     plan: free
     branch: main
     autoDeployTrigger: commit
-    buildCommand: cd frontend && npm ci --include=dev && npm run build && cd ../backend && npm ci --omit=dev
+    buildCommand: cd frontend && npm ci --include=dev && VITE_PAYPAL_CLIENT_ID=$PAYPAL_CLIENT_ID npm run build && cd ../backend && npm ci --omit=dev
     startCommand: cd backend && node index.js
     healthCheckPath: /api/health
     envVars:
@@ -24,4 +24,19 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_CALLBACK_URL
+        sync: false
+      # Optional. Each feature stays off until its keys are set.
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_SECRET
+        sync: false
+      - key: RAWG_KEY
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false

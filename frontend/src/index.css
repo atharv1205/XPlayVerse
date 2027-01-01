@@ -7,9 +7,28 @@ img {
   max-width: 100%;
 }
 
+/* Motion. Elements fill backwards only, so nothing keeps a transform after it has arrived. */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.5); } 65% { opacity: 1; transform: scale(1.1); } }
+@keyframes breathe { 50% { box-shadow: 0 0 0 5px rgb(200 247 81 / 0.16); background-color: rgb(200 247 81 / 0.1); } }
+@keyframes ring { 20%, 60% { transform: rotate(14deg); } 40%, 80% { transform: rotate(-12deg); } }
+@keyframes drift { to { transform: translate(7%, 9%) scale(1.15); } }
+
+/* Set --i to an item's position to bring a list in one after another. */
+.rise { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(min(var(--i, 0), 8) * 55ms); }
+.pop { animation: pop 0.4s ease-out backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+.breathe { animation: breathe 2.6s ease-in-out infinite; }
+.ring { animation: ring 0.7s ease-in-out; transform-origin: top center; }
+.drift { animation: drift 16s ease-in-out infinite alternate; }
+
+/* Comes in while scrolling. Browsers without scroll timelines show it right away. */
+@supports (animation-timeline: view()) {
+  .reveal { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+    animation: none !important;
     transition-duration: 0.01ms !important;
   }
 }

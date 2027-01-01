@@ -11,11 +11,11 @@ const SeatRow = ({ squad, size = 38 }) => {
     <Box role="img" aria-label={`${squad.members.length} of ${squad.size} seats taken`} sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
       {squad.members.map((m, i) => (
         <Tooltip key={m?._id || i} title={m ? `@${m.username}` : "Deleted player"}>
-          <PlayerAvatar user={m} size={size} />
+          <PlayerAvatar className="pop" style={{ "--i": i }} user={m} size={size} />
         </Tooltip>
       ))}
       {Array.from({ length: open }, (_, i) => (
-        <Box key={`open-${i}`} sx={{ ...tile, boxSizing: "border-box", border: "1.5px dashed", borderColor: "seat.main", color: "seat.main", display: "grid", placeItems: "center" }}>
+        <Box key={`open-${i}`} className={i === 0 ? "breathe" : undefined} sx={{ ...tile, boxSizing: "border-box", border: "1.5px dashed", borderColor: "seat.main", color: "seat.main", display: "grid", placeItems: "center" }}>
           <AddIcon sx={{ fontSize: size * 0.45 }} />
         </Box>
       ))}

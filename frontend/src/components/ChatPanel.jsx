@@ -28,7 +28,7 @@ const ChatPanel = ({ messages, onSend, emptyText = "No messages yet. Say hi.", d
       <Box ref={list} role="log" aria-live="polite" aria-label="Messages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
         {messages.length === 0 && <Typography color="text.secondary" sx={{ m: "auto" }}>{emptyText}</Typography>}
         {messages.map((m) => (
-          <Box key={m._id}>
+          <Box key={m._id} className="rise">
             <PlayerName user={m.userId || m.sender} size={30}>
               <Typography component="span" color="text.secondary" sx={{ fontSize: "0.8rem" }}>{m.createdAt ? timeLabel(m.createdAt) : m.time}</Typography>
             </PlayerName>

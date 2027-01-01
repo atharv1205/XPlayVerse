@@ -113,7 +113,7 @@ const SquadPage = () => {
   ];
 
   return (
-    <Box sx={{ display: "grid", gap: 3, alignItems: "start", gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) 380px" } }}>
+    <Box className="rise" sx={{ display: "grid", gap: 3, alignItems: "start", gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) 380px" } }}>
       <Box>
         <Box sx={{ height: { xs: 130, md: 190 }, borderRadius: 1, overflow: "hidden", mb: 3 }}>
           <GameCover name={squad.game.name} image={squad.game.image} />
