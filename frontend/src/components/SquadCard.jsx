@@ -19,6 +19,7 @@ const SquadCard = ({ squad }) => {
     <Paper
       component={Link}
       to={`/squads/${squad._id}`}
+      state={squad}
       variant="outlined"
       sx={{
         display: "grid", gridTemplateColumns: { xs: "84px 1fr", sm: "132px 1fr" }, overflow: "hidden", textDecoration: "none", color: "text.primary",

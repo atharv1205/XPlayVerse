@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Box, Button, Paper, Typography } from "@mui/material";
 import IosShareIcon from "@mui/icons-material/IosShare";
 import api, { errorText } from "../../api";
@@ -30,9 +30,10 @@ const SquadChat = ({ id }) => {
 
 const SquadPage = () => {
   const { id } = useParams();
+  const { state: fromCard } = useLocation(); // the squad as its card showed it, until the fresh one arrives
   const { user } = useAuth();
   const toast = useToast();
-  const [squad, setSquad] = useState(null);
+  const [squad, setSquad] = useState(fromCard);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -47,12 +48,12 @@ const SquadPage = () => {
   }, [id]);
 
   useEffect(() => {
-    setSquad(null);
+    setSquad(fromCard);
     load();
     const onChange = (changed) => changed._id === id && load();
     socket.on("squad_updated", onChange);
     return () => socket.off("squad_updated", onChange);
-  }, [id, load, user?._id]);
+  }, [id, fromCard, load, user?._id]);
 
   if (error && !squad) {
     return <EmptyState title={error}><Button variant="contained" component={Link} to="/squads">See open squads</Button></EmptyState>;

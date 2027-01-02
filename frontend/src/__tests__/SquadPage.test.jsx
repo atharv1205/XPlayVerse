@@ -55,3 +55,16 @@ test("a full squad offers no seat", async () => {
   expect(screen.getByText("Full")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Take a seat" })).not.toBeInTheDocument();
 });
+
+test("a squad opened from its card shows before the server answers", async () => {
+  useAuth.mockReturnValue({ user: null });
+  api.get.mockReturnValue(new Promise(() => {}));
+  render(
+    <ThemeProvider theme={theme}>
+      <MemoryRouter initialEntries={[{ pathname: "/squads/s1", state: squad }]}>
+        <Routes><Route path="/squads/:id" element={<SquadPage />} /></Routes>
+      </MemoryRouter>
+    </ThemeProvider>
+  );
+  expect(screen.getByRole("heading", { name: "Ranked tonight" })).toBeInTheDocument();
+});

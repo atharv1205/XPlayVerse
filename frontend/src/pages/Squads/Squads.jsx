@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Box, Button, Paper, Skeleton, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import api, { errorText } from "../../api";
 import socket from "../../socket";
 import { useAuth } from "../../auth";
+import { seen } from "../../seen";
 import useOptions from "../../useOptions";
 import PageHead from "../../components/PageHead";
 import EmptyState from "../../components/EmptyState";
@@ -17,13 +18,15 @@ const Squads = () => {
   const { user } = useAuth();
   const options = useOptions();
   const [params, setParams] = useSearchParams();
-  const [squads, setSquads] = useState(null);
+  const opened = useRef(false);
   const [error, setError] = useState("");
 
   const query = new URLSearchParams(params);
   query.delete("new");
   const queryText = query.toString();
   const creating = params.has("new");
+  const url = `/squads?${queryText}`;
+  const [squads, setSquads] = useState(() => seen.get(url));
 
   const setParam = (key, value) =>
     setParams((prev) => {
@@ -35,18 +38,21 @@ const Squads = () => {
 
   const load = useCallback(async (signal) => {
     try {
-      const { data } = await api.get(`/squads?${queryText}`, { signal });
+      const { data } = await api.get(url, { signal });
+      seen.set(url, data);
       setSquads(data);
       setError("");
     } catch (err) {
       if (signal?.aborted) return;
       setError(errorText(err, "Could not load squads."));
     }
-  }, [queryText]);
+  }, [url]);
 
   useEffect(() => {
     const controller = new AbortController();
-    const timer = setTimeout(() => load(controller.signal), 200);
+    // The wait is for typing in the game filter, so the first load skips it.
+    const timer = setTimeout(() => load(controller.signal), opened.current ? 200 : 0);
+    opened.current = true;
     return () => {
       clearTimeout(timer);
       controller.abort();

@@ -1,4 +1,4 @@
-import { startLabel, toLocalInput } from "../format";
+import { smallCover, startLabel, toLocalInput } from "../format";
 import { safeNext } from "../auth";
 
 const now = new Date(2027, 0, 1, 20, 0);
@@ -19,4 +19,10 @@ test("safeNext only allows paths inside this site", () => {
   for (const bad of ["//evil.com", "/\\evil.com", "https://evil.com", ""]) {
     expect(safeNext(`?next=${encodeURIComponent(bad)}`)).toBe("/squads");
   }
+});
+
+test("smallCover shrinks RAWG covers and leaves other values alone", () => {
+  expect(smallCover("https://media.rawg.io/media/games/a/b.jpg")).toBe("https://media.rawg.io/media/resize/640/-/games/a/b.jpg");
+  expect(smallCover("https://example.com/media/games/b.jpg")).toBe("https://example.com/media/games/b.jpg");
+  expect(smallCover(null)).toBeUndefined();
 });

@@ -4,6 +4,7 @@ import { Box, Button, Chip, List, ListItemButton, ListItemText, Skeleton, TextFi
 import api, { errorText } from "../../api";
 import useChat from "../../useChat";
 import { useAuth } from "../../auth";
+import { seen } from "../../seen";
 import { useToast } from "../../toast";
 import TwoPane from "../../components/TwoPane";
 import EmptyState from "../../components/EmptyState";
@@ -52,7 +53,7 @@ const RoomChat = ({ room }) => {
 const Rooms = () => {
   const [params, setParams] = useSearchParams();
   const selected = params.get("room") || "";
-  const [rooms, setRooms] = useState(null);
+  const [rooms, setRooms] = useState(() => seen.get("/rooms"));
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [name, setName] = useState("");
@@ -63,7 +64,10 @@ const Rooms = () => {
     const controller = new AbortController();
     setError("");
     api.get("/rooms", { signal: controller.signal })
-      .then(({ data }) => setRooms(data))
+      .then(({ data }) => {
+        seen.set("/rooms", data);
+        setRooms(data);
+      })
       .catch((err) => !controller.signal.aborted && setError(errorText(err, "Could not load rooms.")));
     return () => controller.abort();
   }, [attempt]);

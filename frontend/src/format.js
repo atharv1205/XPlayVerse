@@ -29,6 +29,10 @@ export const toLocalInput = (value) => {
 
 export const capital = (text = "") => text.charAt(0).toUpperCase() + text.slice(1);
 
+// RAWG covers are full-size originals of about 1 MB. This asks RAWG for a 640 px copy.
+export const smallCover = (url) =>
+  url?.replace(/^(https:\/\/media\.rawg\.io\/media)\/(games|screenshots)\//, "$1/resize/640/-/$2/");
+
 // A steady hue for a name, so a player or game without a picture keeps one colour everywhere.
 export const nameHue = (name = "", from = 0, range = 360) =>
   from + ([...name].reduce((sum, c) => sum + c.charCodeAt(0) * 7, 0) % range);

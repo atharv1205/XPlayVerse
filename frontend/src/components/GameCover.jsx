@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box } from "@mui/material";
-import { nameHue } from "../format";
+import { nameHue, smallCover } from "../format";
 
 // Game art, or a tile with the game's name when there is no image or it fails to load.
 const GameCover = ({ name = "", image, sx }) => {
@@ -8,7 +8,7 @@ const GameCover = ({ name = "", image, sx }) => {
 
   if (image && broken !== image) {
     return (
-      <Box component="img" className="cover" src={image} alt="" loading="lazy" onError={() => setBroken(image)}
+      <Box component="img" className="cover" src={smallCover(image)} alt="" loading="lazy" onError={() => setBroken(image)}
         sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block", ...sx }} />
     );
   }

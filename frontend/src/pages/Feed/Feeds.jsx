@@ -8,6 +8,7 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import api, { errorText } from "../../api";
 import { useAuth } from "../../auth";
+import { seen } from "../../seen";
 import { useToast } from "../../toast";
 import { timeLabel } from "../../format";
 import PageHead from "../../components/PageHead";
@@ -165,7 +166,7 @@ const Post = ({ post, userId, onChange, onDelete }) => {
 const Feeds = () => {
   const { user } = useAuth();
   const toast = useToast();
-  const [posts, setPosts] = useState(null);
+  const [posts, setPosts] = useState(() => seen.get("/posts"));
   const [cursor, setCursor] = useState(null); // createdAt to load older posts from, null at the end
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -186,6 +187,10 @@ const Feeds = () => {
       .catch((err) => !controller.signal.aborted && setError(errorText(err, "Could not load the feed.")));
     return () => controller.abort();
   }, [attempt]);
+
+  useEffect(() => {
+    if (posts) seen.set("/posts", posts.slice(0, PAGE));
+  }, [posts]);
 
   const loadOlder = async () => {
     setLoadingOlder(true);

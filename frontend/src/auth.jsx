@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import api from "./api";
 import socket from "./socket";
+import { seen } from "./seen";
 import Loading from "./components/Loading";
 
 const AuthContext = createContext(null);
@@ -27,6 +28,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(async () => {
     await api.post("/users/logout");
+    seen.clear();
     setUser(null);
   }, []);
 

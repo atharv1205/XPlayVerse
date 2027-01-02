@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Box, Button, Link as MuiLink, Skeleton, TextField, Typography } from "@mui/material";
 import api, { errorText } from "../../api";
+import { seen } from "../../seen";
 import PageHead from "../../components/PageHead";
 import EmptyState from "../../components/EmptyState";
 import GameCard from "../../components/GameCard";
@@ -10,18 +11,21 @@ const grid = { display: "grid", gap: 2, gridTemplateColumns: "repeat(auto-fill, 
 
 const Games = () => {
   const [search, setSearch] = useState("");
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState(() => seen.get("/games"));
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const q = search.trim();
 
   useEffect(() => {
     const controller = new AbortController();
-    setResult(null);
+    setResult(q ? null : seen.get("/games"));
     setError("");
     const timer = setTimeout(() => {
       api.get(q ? "/games/search" : "/games/trending", { params: q ? { q } : {}, signal: controller.signal })
-        .then(({ data }) => setResult(data))
+        .then(({ data }) => {
+          if (!q) seen.set("/games", data);
+          setResult(data);
+        })
         .catch((err) => !controller.signal.aborted && setError(errorText(err, "Could not load games.")));
     }, q ? 350 : 0);
     return () => {
